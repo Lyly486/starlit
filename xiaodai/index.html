@@ -988,7 +988,12 @@ function playBgm() {
 
 /* 打开页面先尝试自动播放；被浏览器策略拦截时，第一次触摸屏幕会自动开始 */
 function tryAutoplay() {
-  if (bgmMuted || !bgm.paused) return;
+  if (!bgm.paused) {
+    bgmStarted = true;
+    paintSound();
+    return;
+  }
+  if (bgmMuted) return;
   playBgm();
   setTimeout(function () {
     if (!bgm.paused) {
