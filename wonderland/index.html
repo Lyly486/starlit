@@ -260,7 +260,7 @@ var MESSAGES = [
       }
       spawnCard(i);
       i++;
-    }, 1000);
+    }, 1200);
   }
 
   /* 第一张：出现后停在这里，等点 × */
@@ -272,6 +272,16 @@ var MESSAGES = [
   var bgm = document.getElementById('bgm');
   var soundBtn = document.getElementById('sound');
   bgm.volume = 0.5;
+
+  /* 每次打开页面都从 0:00 的前奏开始 */
+  var zeroed = false;
+  function startFromZero() {
+    if (zeroed) return;
+    zeroed = true;
+    try { bgm.currentTime = 0; } catch (err) {}
+  }
+  if (bgm.readyState >= 1) startFromZero();
+  bgm.addEventListener('loadedmetadata', startFromZero);
 
   var bgmStarted = false;
   var bgmMuted = false;
@@ -317,6 +327,11 @@ var MESSAGES = [
   tryAutoplay();
   window.addEventListener('load', tryAutoplay);
   window.addEventListener('pageshow', tryAutoplay);
+  bgm.addEventListener('canplay', tryAutoplay);
+  bgm.addEventListener('canplaythrough', tryAutoplay);
+  [120, 600, 1600, 3200].forEach(function (t) {
+    setTimeout(tryAutoplay, t);
+  });
 
   function wechatAutoplay() {
     try {
@@ -349,7 +364,9 @@ var MESSAGES = [
     if (!bgmMuted && bgm.paused) playBgm();
   }
   window.addEventListener('pointerdown', onGesture, { passive: true });
+  window.addEventListener('touchstart', onGesture, { passive: true });
   window.addEventListener('touchend', onGesture, { passive: true });
+  window.addEventListener('click', onGesture, { passive: true });
 
   bgm.addEventListener('play', function () {
     bgmStarted = true;
